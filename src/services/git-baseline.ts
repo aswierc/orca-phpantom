@@ -6,6 +6,9 @@ import { BYTES_PER_KIB } from '../constants/units.ts';
 const MAX_KIB = 512;
 const MAX_BYTES = MAX_KIB * BYTES_PER_KIB;
 const TIMEOUT_MS = 3000;
+// The worker runs in the document's directory. Resolve Git independently of that directory and PATH.
+const SYSTEM_GIT =
+  process.platform === 'win32' ? String.raw`C:\Program Files\Git\cmd\git.exe` : '/usr/bin/git';
 
 async function gitBaseline(
   path: string,
@@ -15,7 +18,7 @@ async function gitBaseline(
   const git = async (...args: string[]): Promise<string> =>
     new Promise((resolve, reject) => {
       execFile(
-        'git',
+        SYSTEM_GIT,
         ['--no-optional-locks', '--literal-pathspecs', ...args],
         {
           cwd: dirname(path),

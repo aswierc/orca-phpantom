@@ -33,7 +33,16 @@ test('Git gutter follows HEAD across edits, staging and commits, and skips ignor
     assert.deepEqual(await gitBaseline(file, null), { id: 'new', text: '' });
     git('add', '--', name);
     git('commit', '-qm', 'first');
-    const first = await gitBaseline(file, null);
+    // The committed blob must still be readable when PATH contains no Git executable.
+    const savedPath = process.env.PATH;
+    let first;
+    try {
+      process.env.PATH = cwd;
+      first = await gitBaseline(file, null);
+    } finally {
+      if (savedPath === undefined) delete process.env.PATH;
+      else process.env.PATH = savedPath;
+    }
     assert.ok(first);
     assert.equal(first.text, 'first');
     await writeFile(file, 'second');
